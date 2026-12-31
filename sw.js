@@ -1,4 +1,4 @@
-const CACHE = "strider-dashboard-v1";
+const CACHE = "strider-dashboard-v2";
 const ASSETS = ["./", "index.html", "style.css", "app.js", "status.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {

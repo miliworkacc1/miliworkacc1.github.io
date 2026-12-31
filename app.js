@@ -265,26 +265,37 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 
-/* Dynamic briefing from data.json (generated hourly by GitHub Actions) */
+/* Dynamic briefing: live in the browser, no scheduled GitHub Actions */
+const IDEAS = [
+  "Automate one small thing today and never do it manually again.",
+  "Write the task down. A captured task is half managed.",
+  "Ship the smallest useful version, then improve it in public.",
+  "Review yesterday for five minutes before planning today.",
+  "Turn a repeated request into a button, a template, or a workflow.",
+  "Protect one hour for deep work. Everything else can queue.",
+  "Back up the thing you would miss most.",
+  "Ask Strider to research before you decide, not after.",
+  "Clear one surface: inbox, desk, downloads, or task list.",
+  "End the day by choosing tomorrow's first task."
+];
 async function loadDynamic() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const day = Math.floor((now - start) / 86400000);
+  $("#dyn-idea").textContent = IDEAS[day % IDEAS.length];
   try {
-    const d = await (await fetch("data.json?t=" + Date.now(), { cache: "no-store" })).json();
-    if (d.idea_of_the_day) $("#dyn-idea").textContent = d.idea_of_the_day;
-    const w = d.weather_tehran;
-    $("#dyn-weather").innerHTML = w
-      ? `<p><strong>${Math.round(w.temperature_c)}°C</strong> now · wind ${Math.round(w.wind_kmh)} km/h</p>
-         <p>Today ${Math.round(w.today_min_c)}° to ${Math.round(w.today_max_c)}°C · rain chance ${w.precipitation_probability_max ?? "—"}%</p>`
-      : "Weather snapshot will appear after the next hourly update.";
-    const r = d.repository;
-    $("#dyn-repo").innerHTML = r
-      ? `<p><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.full_name)}</a></p>
-         <p>Branch ${esc(r.default_branch)}${r.size_kb != null ? " · " + r.size_kb + " KB" : ""}${r.open_issues != null ? " · " + r.open_issues + " open issues" : ""}</p>`
-      : "Repository snapshot will appear after the next hourly update.";
-    if (d.updated_at) $("#dyn-updated").textContent =
-      "Data updated " + new Date(d.updated_at).toLocaleString() + (d.updated_by ? " by " + d.updated_by : "");
-  } catch {
-    $("#dyn-idea").textContent = "Dynamic data is not available yet.";
-  }
+    const w = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.6892&longitude=51.3890&current=temperature_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTehran&forecast_days=1")).json();
+    $("#dyn-weather").innerHTML =
+      `<p><strong>${Math.round(w.current.temperature_2m)}°C</strong> now · wind ${Math.round(w.current.wind_speed_10m)} km/h</p>
+       <p>Today ${Math.round(w.daily.temperature_2m_min[0])}° to ${Math.round(w.daily.temperature_2m_max[0])}°C · rain chance ${w.daily.precipitation_probability_max[0] ?? "—"}%</p>`;
+  } catch { $("#dyn-weather").textContent = "Weather is unavailable right now."; }
+  try {
+    const r = await gh(`/repos/${REPO}`);
+    $("#dyn-repo").innerHTML =
+      `<p><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.full_name)}</a></p>
+       <p>Branch ${esc(r.default_branch)} · ${r.size} KB · ${r.open_issues_count} open issues</p>`;
+  } catch { $("#dyn-repo").textContent = "Repository data is unavailable right now."; }
+  $("#dyn-updated").textContent = "Refreshed in your browser at " + now.toLocaleTimeString() + ". No scheduled Actions are used.";
 }
 loadDynamic();
 setInterval(loadDynamic, 60000);

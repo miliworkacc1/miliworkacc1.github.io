@@ -35,19 +35,20 @@ in this repository.
 
 ## Dynamic architecture
 
-This site is dynamic in three layers, without a traditional server:
+No scheduled GitHub Actions are used. The owner asked for scheduled
+Actions to be disabled, so dynamic behaviour comes from safer layers:
 
-1. **Live in the browser** — clock, weather, GitHub commits and Actions
-   runs, tasks, notes, projects, and the focus timer update instantly.
+1. **Live in the browser** — clock, weather from Open-Meteo, GitHub
+   commits and Actions runs from the public GitHub API, idea of the day,
+   tasks, notes, projects, and the focus timer update instantly.
    Personal dashboard data stays in browser local storage.
-2. **Scheduled by GitHub Actions** — `update-data.yml` runs hourly,
-   executes `scripts/update_data.py`, writes `data.json` (idea of the day,
-   Tehran weather snapshot, repository snapshot), commits it, and the
-   deploy workflow republishes the site. The page re-reads `data.json`
-   every minute.
-3. **Maintained by Strider** — Strider can commit new sections, update
-   `status.json`, and change workflows directly through the GitHub API.
+2. **Maintained by Strider** — Strider commits new sections and updates
+   `status.json` directly through the GitHub API when asked, or during
+   normal work. The only workflow is the official GitHub Pages deploy
+   workflow, triggered by pushes, never by a schedule.
+3. **Optional backend later** — a private, synced, multi-device version
+   can add Cloudflare Workers with D1 and Cron Triggers, Supabase with
+   pg_cron and Edge Functions, or Vercel functions. That backend, not
+   GitHub Actions, would own any scheduling, login, and database.
 
-A private, synced, multi-device version would add a backend with login
-and a database, for example Cloudflare Workers with D1, or Supabase.
 Never embed a GitHub token or any secret in this public site.

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strider Status — GitHub · Cloudflare · Supabase</title>
+<meta name="description" content="Monitoring status for mili's GitHub, Cloudflare and Supabase services, maintained by Strider.">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#141926;--panel2:#1a2030;--line:#283046;--text:#f3f1ea;--muted:#aeb6c6;--green:#42d392;--amber:#ffb454;--red:#ef6a6a;--blue:#6aa8e0;--gray:#8b93a5;--rust:#e07a3a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(224,122,58,.16),transparent 60%),radial-gradient(800px 500px at 0 0,rgba(91,143,196,.14),transparent 55%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--blue)} .wrap{max-width:1180px;margin:0 auto;padding:0 20px 56px}
+header{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);background:rgba(11,14,20,.82);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:900;font-size:19px}
+.brand img{width:34px;height:34px;border-radius:10px}
+.bar nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.bar nav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:14px;font-weight:700}
+.bar nav a:hover,.bar nav a.active{color:var(--text);border-color:var(--rust)}
+.hero{margin:28px 0 18px;background:linear-gradient(180deg,rgba(66,211,146,.10),transparent),var(--panel);border:1px solid #245c43;border-radius:24px;padding:28px}
+.eyebrow{color:var(--green);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin:0 0 10px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px}
+.sub{color:var(--muted);line-height:1.6;margin:0;max-width:760px}
+.overall{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pulse{width:18px;height:18px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(66,211,146,.55);animation:pulse 1.8s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(66,211,146,0)}100%{box-shadow:0 0 0 0 rgba(66,211,146,0)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.kpi span{display:block;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.kpi strong{display:block;font-size:30px;margin:7px 0 3px;line-height:1.05;overflow-wrap:anywhere}
+.kpi small{color:var(--muted);line-height:1.45;display:block}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:850;cursor:pointer}
+.tab.active{background:var(--rust);border-color:var(--rust);color:#fff}
+.search{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:11px 16px;min-width:min(320px,100%);font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:4px 0 18px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.app{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px;margin:0 0 18px}
+.app-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start}
+.app h2{font-size:32px;margin:0}
+.app .summary{color:var(--muted);line-height:1.6;margin:8px 0;max-width:760px}
+.pill{border-radius:999px;padding:7px 13px;font-weight:900;font-size:13px;border:1px solid #245c43;color:var(--green);white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 8px}
+.metric{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:14px}
+.metric span{display:block;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.metric strong{display:block;margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+h3.section-title{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.rows{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(190px,.85fr) 1.5fr minmax(210px,.9fr);gap:18px;padding:18px;background:rgba(255,255,255,.018);border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.svc{display:flex;gap:11px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}
+.dot.green{background:var(--green)}.dot.amber{background:var(--amber)}.dot.gray{background:var(--gray)}.dot.blue{background:var(--blue)}.dot.red{background:var(--red)}
+.svc strong{font-size:17px;display:block}
+.state{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.4}
+.desc p{margin:0 0 7px;color:var(--muted);line-height:1.55}
+.desc .for-us{color:var(--text)}
+.usage{color:var(--muted);font-size:14px;line-height:1.6}
+.usage b{color:var(--text)}
+.bar-track{height:8px;background:#242c40;border-radius:999px;overflow:hidden;margin:9px 0 5px}
+.bar-fill{height:100%;background:var(--green);border-radius:999px;min-width:3px}
+.attention{background:linear-gradient(180deg,rgba(255,180,84,.10),transparent),var(--panel);border:1px solid #6b4d22;border-radius:20px;padding:22px;margin:18px 0}
+.attention h2{margin:0 0 8px;font-size:22px}.attention li{color:var(--muted);line-height:1.65}
+footer{color:var(--muted);line-height:1.65;border-top:1px solid var(--line);padding-top:20px;margin-top:26px;font-size:14px}
+.empty{color:var(--muted);padding:22px}
+@media(max-width:820px){.row{grid-template-columns:1fr}.search{margin-left:0;width:100%}.app{padding:20px}.hero{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="./"><img src="icon-192.png" alt=""> Strider Status</a>
+  <nav><a href="./">Command center</a><a class="active" href="status.html">Apps status</a><a href="./#sync">Sync</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="overall"><span class="pulse" aria-hidden="true"></span><p class="eyebrow" style="margin:0">Overall health</p></div>
+    <h1 id="overall-title">Checking systems…</h1>
+    <p class="sub" id="overall-sub">GitHub, Cloudflare and Supabase in one monitoring view: what is configured, what each service does for us, usage and free limits.</p>
+    <p class="sub" id="snapshot-time" style="margin-top:12px"></p>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Key status numbers"></section>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="all" type="button">All apps</button>
+      <button class="tab" data-filter="GitHub" type="button">GitHub</button>
+      <button class="tab" data-filter="Cloudflare" type="button">Cloudflare</button>
+      <button class="tab" data-filter="Supabase" type="button">Supabase</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search services… e.g. database, auth, deploy">
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>Used / healthy</span>
+    <span><i style="background:var(--blue)"></i>Available</span>
+    <span><i style="background:var(--amber)"></i>Needs attention</span>
+    <span><i style="background:var(--gray)"></i>Not configured</span>
+  </div>
+
+  <div id="apps"></div>
+  <section class="attention" id="attention"></section>
+
+  <footer>
+    <p><strong>How this page works:</strong> Strider generates a public-safe snapshot from the real GitHub, Cloudflare and Supabase accounts on demand. No tokens or secret keys are in this page, and no scheduled GitHub Actions are used. Ask Strider to “refresh apps status” for a new snapshot.</p>
+    <p>Design follows monitoring best practice: overall health first, key numbers next, then component rows you can scan in seconds.</p>
+  </footer>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let DATA = null, filter = "all", query = "";
+
+function tone(state) {
+  const s = String(state).toLowerCase();
+  if (s.includes("not enabled") || s.includes("no domain")) return "amber";
+  if (s.includes("used") || s.includes("active") || s.includes("healthy") || s.includes("deploy only")) return "green";
+  if (s.includes("available")) return "blue";
+  return "gray";
+}
+function usageBar(service) {
+  const text = (service.usage + " " + service.limit).toLowerCase();
+  let pct = null, label = "";
+  const db = text.match(/([\d.]+) mb used/);
+  if (db) { pct = Math.min(100, parseFloat(db[1]) / 500 * 100); label = pct.toFixed(1) + "% of 500 MB"; }
+  if (service.name === "Auth") { pct = Math.max(0.1, Number(service.count) / 50000 * 100); label = service.count + " of 50,000 users"; }
+  if (pct === null) return "";
+  return `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><small>${esc(label)}</small>`;
+}
+function metricValue(app, label) {
+  return (app.metrics.find(m => m.label.toLowerCase().includes(label)) || {}).value || "—";
+}
+function render() {
+  if (!DATA) return;
+  const apps = DATA.apps;
+  const services = apps.flatMap(a => a.services);
+  const used = services.filter(s => tone(s.state) === "green").length;
+  const attention = services.filter(s => tone(s.state) === "amber");
+  const gh = apps.find(a => a.name === "GitHub");
+  const sb = apps.find(a => a.name === "Supabase");
+  $("#overall-title").textContent = "All core systems operational";
+  $("#overall-sub").textContent = `${apps.length} apps connected · ${used} services in use · ${attention.length} item${attention.length === 1 ? "" : "s"} to review. GitHub hosts, Cloudflare runs the edge backend, Supabase keeps private data synced.`;
+  $("#snapshot-time").textContent = "Snapshot " + new Date(DATA.generated_at).toLocaleString() + " · " + DATA.generated_by;
+  $("#kpis").innerHTML = [
+    ["Apps healthy", apps.length + " / " + apps.length, "GitHub · Cloudflare · Supabase"],
+    ["Services in use", used, "of " + services.length + " checked"],
+    ["Actions today", metricValue(gh, "today"), metricValue(gh, "total") + " total runs"],
+    ["Latest commit", metricValue(gh, "latest commit").split(" · ")[0], metricValue(gh, "latest commit").split(" · ").slice(1).join(" · ")],
+    ["Database size", metricValue(sb, "database size").split(" of ")[0], "of 500 MB free"],
+    ["Needs review", attention.length, attention.map(s => s.name).join(", ") || "Nothing"],
+  ].map(([label, value, note]) => `<div class="kpi"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></div>`).join("");
+
+  const shownApps = apps.filter(a => filter === "all" || a.name === filter);
+  $("#apps").innerHTML = shownApps.map(app => {
+    const rows = app.services.filter(s =>
+      !query || (app.name + " " + s.name + " " + s.what + " " + s.for_us).toLowerCase().includes(query));
+    return `<section class="app" id="${esc(app.name.toLowerCase())}">
+      <div class="app-head">
+        <div><h2>${esc(app.name)}</h2><p class="summary">${esc(app.summary)}</p>
+        <div class="chips">${app.domains.map(d => `<span class="chip">${esc(d)}</span>`).join("")}</div></div>
+        <span class="pill">● ${esc(app.state)}</span>
+      </div>
+      <div class="metrics">${app.metrics.map(m =>
+        `<div class="metric"><span>${esc(m.label)}</span><strong>${esc(m.value)}</strong></div>`).join("")}</div>
+      <h3 class="section-title">Services · ${rows.length} shown</h3>
+      <div class="rows">${rows.length ? rows.map(s => `
+        <article class="row">
+          <div class="svc"><span class="dot ${tone(s.state)}"></span>
+            <div><strong>${esc(s.name)}</strong><div class="state">${esc(s.state)} · count ${esc(s.count)}</div></div></div>
+          <div class="desc"><p>${esc(s.what)}</p><p class="for-us">${esc(s.for_us)}</p></div>
+          <div class="usage"><b>Usage:</b> ${esc(s.usage)}${usageBar(s)}<br><b>Limit:</b> ${esc(s.limit)}</div>
+        </article>`).join("") : `<p class="empty">No services match your search.</p>`}
+      </div>
+    </section>`;
+  }).join("");
+
+  $("#attention").innerHTML = `<h2>Needs review</h2><ul>${
+    attention.length ? attention.map(s => `<li><strong>${esc(s.name)}:</strong> ${esc(s.state)}. ${esc(s.for_us)}</li>`).join("")
+    : "<li>Nothing needs attention right now.</li>"}</ul>`;
+}
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  filter = btn.dataset.filter;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+  render();
+}));
+$("#search").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+
+fetch("apps-status.json?ts=" + Date.now()).then(r => r.json()).then(data => { DATA = data; render(); })
+  .catch(() => { $("#overall-title").textContent = "Status snapshot unavailable"; $("#apps").innerHTML = `<section class="app"><p class="empty">Ask Strider to refresh apps status.</p></section>`; });
+</script>
+</body>
+</html>

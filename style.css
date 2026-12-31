@@ -52,3 +52,19 @@ textarea{width:100%;resize:vertical;line-height:1.55}
 .file-label{cursor:pointer}footer{margin-top:42px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:900px){.hero{grid-template-columns:140px 1fr}.today-card{grid-column:1/-1}.avatar{width:140px;height:140px}h1{font-size:42px}.grid-2,.grid-3{grid-template-columns:1fr}.task-form{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.hero{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}h1{font-size:38px}.timer{font-size:56px}}
+
+.apps-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.app-card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.app-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.app-head h3{margin:0;font-size:26px}
+.state-pill{border:1px solid #245c43;color:var(--green);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0}
+.metric{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.metric span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.metric strong{display:block;margin-top:5px;line-height:1.35;overflow-wrap:anywhere}
+.service-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.service{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:16px;padding:16px}
+.service h4{margin:0 0 6px;font-size:17px}
+.service p{margin:7px 0;color:var(--muted);line-height:1.5}
+.service .for-us{color:var(--text)}
+.service-meta{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px;margin-top:10px;line-height:1.55}

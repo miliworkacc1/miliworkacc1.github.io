@@ -400,3 +400,37 @@ $("#sync-download")?.addEventListener("click", async () => {
   } catch (e) { sbStatus("Download failed: " + e.message); }
 });
 sbRenderSession();
+
+/* Apps status snapshot (GitHub, Cloudflare, Supabase) */
+async function loadAppsStatus() {
+  const grid = $("#apps-grid");
+  if (!grid) return;
+  try {
+    const data = await (await fetch("apps-status.json?ts=" + Date.now())).json();
+    $("#apps-updated").textContent =
+      "Snapshot " + new Date(data.generated_at).toLocaleString() + " · " + data.generated_by;
+    grid.innerHTML = data.apps.map(app => `
+      <article class="app-card">
+        <div class="app-head">
+          <div><h3>${esc(app.name)}</h3><p class="muted">${esc(app.summary)}</p>
+          <p class="muted small">${app.domains.map(esc).join(" · ")}</p></div>
+          <span class="state-pill">${esc(app.state)}</span>
+        </div>
+        <div class="metrics">
+          ${app.metrics.map(m => `<div class="metric"><span>${esc(m.label)}</span><strong>${esc(m.value)}</strong></div>`).join("")}
+        </div>
+        <div class="service-list">
+          ${app.services.map(s => `
+            <div class="service">
+              <h4>${esc(s.name)} <span class="badge">${esc(s.state)}</span></h4>
+              <p>${esc(s.what)}</p>
+              <p class="for-us">${esc(s.for_us)}</p>
+              <div class="service-meta">Count: ${esc(s.count)}<br>Usage: ${esc(s.usage)}<br>Limit: ${esc(s.limit)}</div>
+            </div>`).join("")}
+        </div>
+      </article>`).join("");
+  } catch {
+    grid.innerHTML = `<article class="card"><p class="muted">Apps status snapshot could not load. Ask Strider to refresh it.</p></article>`;
+  }
+}
+loadAppsStatus();

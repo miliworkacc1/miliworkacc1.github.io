@@ -1,0 +1,284 @@
+{
+  "generated_at": "2026-12-31T10:11:46.585379Z",
+  "generated_by": "Strider on demand, no scheduled GitHub Actions, no secrets in this file",
+  "apps": [
+    {
+      "name": "GitHub",
+      "state": "active",
+      "summary": "Code home and public dashboard hosting. Strider commits here; GitHub Pages serves the site.",
+      "domains": [
+        "miliworkacc1.github.io",
+        "github.com/miliworkacc1"
+      ],
+      "metrics": [
+        {
+          "label": "Repositories",
+          "value": "1"
+        },
+        {
+          "label": "Latest commit",
+          "value": "432b3cd \u00b7 2026-12-31T10:01:13Z"
+        },
+        {
+          "label": "Latest Actions run",
+          "value": "Deploy Strider status page \u00b7 success \u00b7 2026-12-31T10:01:17Z"
+        },
+        {
+          "label": "Actions runs today (UTC)",
+          "value": "13"
+        },
+        {
+          "label": "Actions runs total",
+          "value": "13"
+        }
+      ],
+      "repos": [
+        {
+          "name": "miliworkacc1/miliworkacc1.github.io",
+          "url": "https://github.com/miliworkacc1/miliworkacc1.github.io",
+          "private": false,
+          "size_kb": 223,
+          "language": "HTML",
+          "pushed_at": "2026-12-31T10:01:15Z",
+          "open_issues": 0,
+          "latest_commit": {
+            "sha": "432b3cd",
+            "message": "Bump dashboard cache for sync section",
+            "at": "2026-12-31T10:01:13Z",
+            "url": "https://github.com/miliworkacc1/miliworkacc1.github.io/commit/432b3cdf3372d36a458208bffea1819701f92897"
+          },
+          "actions_total": 13,
+          "workflows": [
+            {
+              "name": "Deploy Strider status page",
+              "state": "active"
+            },
+            {
+              "name": "pages-build-deployment",
+              "state": "active"
+            }
+          ]
+        }
+      ],
+      "services": [
+        {
+          "name": "Repositories",
+          "state": "used",
+          "count": 1,
+          "what": "Version-controlled code and files.",
+          "for_us": "Stores the dashboard source and history; every change Strider makes is a commit you can inspect or revert.",
+          "usage": "223 KB total",
+          "limit": "Free public repos"
+        },
+        {
+          "name": "GitHub Pages",
+          "state": "used",
+          "count": 1,
+          "what": "Static website hosting from a repository.",
+          "for_us": "Serves miliworkacc1.github.io, your command center, for free.",
+          "usage": "1 site",
+          "limit": "1 GB site, about 100 GB/month soft bandwidth"
+        },
+        {
+          "name": "GitHub Actions",
+          "state": "deploy only, no schedule",
+          "count": 13,
+          "what": "Automation that runs on events like a push.",
+          "for_us": "Only deploys the Pages site when Strider pushes. Scheduled Actions are disabled and deleted at your request.",
+          "usage": "13 runs today, 13 total",
+          "limit": "Free for public repos on standard runners"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare",
+      "state": "active",
+      "summary": "Edge backend: serverless API and SQL database close to users, with no server to maintain.",
+      "domains": [
+        "strider-backend.miliworkacc1.workers.dev"
+      ],
+      "metrics": [
+        {
+          "label": "Services in use",
+          "value": "2 of 7 checked"
+        },
+        {
+          "label": "Workers",
+          "value": "strider-backend"
+        },
+        {
+          "label": "D1 databases",
+          "value": "strider-db"
+        },
+        {
+          "label": "Domains / zones",
+          "value": "0"
+        },
+        {
+          "label": "workers.dev subdomain",
+          "value": "miliworkacc1"
+        }
+      ],
+      "services": [
+        {
+          "name": "Workers",
+          "state": "used",
+          "count": 1,
+          "what": "Serverless JavaScript functions at the edge.",
+          "for_us": "Runs strider-backend: health, status and dynamic API routes for the dashboard.",
+          "usage": "1 worker",
+          "limit": "Free: 100,000 requests/day, 10 ms CPU per request"
+        },
+        {
+          "name": "D1",
+          "state": "used",
+          "count": 1,
+          "what": "Serverless SQLite SQL database.",
+          "for_us": "Stores backend tables for tasks, ideas, projects and notes behind the Worker API.",
+          "usage": "1 database, 53248 bytes reported",
+          "limit": "Free: 5 GB, 5M rows read/day, 100K rows written/day"
+        },
+        {
+          "name": "Workers KV",
+          "state": "available, not configured",
+          "count": 0,
+          "what": "Global key-value cache/store.",
+          "for_us": "Ready for settings, cache or feature flags when we need fast reads.",
+          "usage": "0 namespaces",
+          "limit": "Free: 1 GB, 100K reads/day, 1K writes/day"
+        },
+        {
+          "name": "Pages",
+          "state": "available, not configured",
+          "count": 0,
+          "what": "Static and full-stack web hosting.",
+          "for_us": "Backup or future home for the dashboard if we outgrow GitHub Pages.",
+          "usage": "0 projects",
+          "limit": "Free: 500 builds/month"
+        },
+        {
+          "name": "Queues",
+          "state": "available, not configured",
+          "count": 0,
+          "what": "Message queues for background jobs.",
+          "for_us": "Ready for delayed or batched work without scheduled GitHub Actions.",
+          "usage": "0 queues",
+          "limit": "Free tier limits apply"
+        },
+        {
+          "name": "R2",
+          "state": "not enabled",
+          "count": 0,
+          "what": "S3-compatible object/file storage with no egress fees.",
+          "for_us": "Future file and backup storage once enabled in the Cloudflare dashboard.",
+          "usage": "0 buckets",
+          "limit": "Free: 10 GB storage if enabled"
+        },
+        {
+          "name": "DNS / Zones",
+          "state": "no domain connected",
+          "count": 0,
+          "what": "Domain DNS and traffic routing.",
+          "for_us": "No custom domain yet; we use github.io, workers.dev and supabase.co addresses.",
+          "usage": "0 zones",
+          "limit": "Free DNS"
+        }
+      ]
+    },
+    {
+      "name": "Supabase",
+      "state": "ACTIVE_HEALTHY",
+      "summary": "Private synced data layer: Postgres database plus user login, protected by Row Level Security.",
+      "domains": [
+        "urvyfamrqrmpwtanxhbr.supabase.co"
+      ],
+      "metrics": [
+        {
+          "label": "Organization",
+          "value": "miliworkacc"
+        },
+        {
+          "label": "Projects",
+          "value": "1 \u00b7 strider-backend \u00b7 eu-west-1"
+        },
+        {
+          "label": "Database size",
+          "value": "11 MB of 500 MB free"
+        },
+        {
+          "label": "App users",
+          "value": "1"
+        },
+        {
+          "label": "Synced rows",
+          "value": "0 tasks \u00b7 0 ideas \u00b7 2 projects \u00b7 1 notes"
+        }
+      ],
+      "services": [
+        {
+          "name": "Postgres Database",
+          "state": "used",
+          "count": 5,
+          "what": "Full relational SQL database.",
+          "for_us": "Stores your synced tasks, ideas, projects, notes and events in 5 tables.",
+          "usage": "11 MB used",
+          "limit": "Free: 500 MB, pauses after about a week idle"
+        },
+        {
+          "name": "Auth",
+          "state": "used, signup disabled",
+          "count": 1,
+          "what": "User accounts and login sessions.",
+          "for_us": "Your dashboard login. Public signup is disabled so the project stays single-user.",
+          "usage": "1 user",
+          "limit": "Free: 50,000 monthly active users"
+        },
+        {
+          "name": "REST API",
+          "state": "used",
+          "count": 1,
+          "what": "Automatic HTTP API over Postgres tables.",
+          "for_us": "The dashboard upload/download sync talks to this with the publishable key plus your login token.",
+          "usage": "Dashboard sync",
+          "limit": "Free: 5 GB egress"
+        },
+        {
+          "name": "Row Level Security",
+          "state": "used",
+          "count": 5,
+          "what": "Per-row database access policies.",
+          "for_us": "Even with the public publishable key, only your logged-in account can read or write your rows.",
+          "usage": "Policies on all 5 tables",
+          "limit": "Included"
+        },
+        {
+          "name": "Storage",
+          "state": "available, not configured",
+          "count": 0,
+          "what": "File buckets with access policies.",
+          "for_us": "Ready for attachments and backups when needed.",
+          "usage": "0 buckets",
+          "limit": "Free: 1 GB file storage"
+        },
+        {
+          "name": "Edge Functions",
+          "state": "available, not configured",
+          "count": 0,
+          "what": "Serverless TypeScript functions near the database.",
+          "for_us": "Ready for webhooks or scheduled backend jobs inside Supabase, not GitHub.",
+          "usage": "0 functions",
+          "limit": "Free: 500K invocations"
+        },
+        {
+          "name": "Realtime",
+          "state": "available, not used yet",
+          "count": 0,
+          "what": "Live database change subscriptions over websockets.",
+          "for_us": "Future instant sync between devices without pressing download.",
+          "usage": "Not subscribed",
+          "limit": "Free tier limits apply"
+        }
+      ]
+    }
+  ]
+}

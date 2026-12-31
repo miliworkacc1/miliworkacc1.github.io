@@ -32,3 +32,22 @@ in this repository.
 - `status.json` — Strider's machine-readable state.
 - `.github/workflows/deploy-pages.yml` — deploys to GitHub Pages on every
   push to `main`, and can be run manually.
+
+## Dynamic architecture
+
+This site is dynamic in three layers, without a traditional server:
+
+1. **Live in the browser** — clock, weather, GitHub commits and Actions
+   runs, tasks, notes, projects, and the focus timer update instantly.
+   Personal dashboard data stays in browser local storage.
+2. **Scheduled by GitHub Actions** — `update-data.yml` runs hourly,
+   executes `scripts/update_data.py`, writes `data.json` (idea of the day,
+   Tehran weather snapshot, repository snapshot), commits it, and the
+   deploy workflow republishes the site. The page re-reads `data.json`
+   every minute.
+3. **Maintained by Strider** — Strider can commit new sections, update
+   `status.json`, and change workflows directly through the GitHub API.
+
+A private, synced, multi-device version would add a backend with login
+and a database, for example Cloudflare Workers with D1, or Supabase.
+Never embed a GitHub token or any secret in this public site.

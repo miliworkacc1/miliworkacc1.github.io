@@ -264,3 +264,27 @@ $("#reset-data").addEventListener("click", () => {
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
+
+/* Dynamic briefing from data.json (generated hourly by GitHub Actions) */
+async function loadDynamic() {
+  try {
+    const d = await (await fetch("data.json?t=" + Date.now(), { cache: "no-store" })).json();
+    if (d.idea_of_the_day) $("#dyn-idea").textContent = d.idea_of_the_day;
+    const w = d.weather_tehran;
+    $("#dyn-weather").innerHTML = w
+      ? `<p><strong>${Math.round(w.temperature_c)}°C</strong> now · wind ${Math.round(w.wind_kmh)} km/h</p>
+         <p>Today ${Math.round(w.today_min_c)}° to ${Math.round(w.today_max_c)}°C · rain chance ${w.precipitation_probability_max ?? "—"}%</p>`
+      : "Weather snapshot will appear after the next hourly update.";
+    const r = d.repository;
+    $("#dyn-repo").innerHTML = r
+      ? `<p><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.full_name)}</a></p>
+         <p>Branch ${esc(r.default_branch)}${r.size_kb != null ? " · " + r.size_kb + " KB" : ""}${r.open_issues != null ? " · " + r.open_issues + " open issues" : ""}</p>`
+      : "Repository snapshot will appear after the next hourly update.";
+    if (d.updated_at) $("#dyn-updated").textContent =
+      "Data updated " + new Date(d.updated_at).toLocaleString() + (d.updated_by ? " by " + d.updated_by : "");
+  } catch {
+    $("#dyn-idea").textContent = "Dynamic data is not available yet.";
+  }
+}
+loadDynamic();
+setInterval(loadDynamic, 60000);

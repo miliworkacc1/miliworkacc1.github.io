@@ -15,7 +15,7 @@
 <header class="topbar">
   <a class="brand" href="#overview"><img src="https://avatars.githubusercontent.com/u/375929825?v=4" alt=""> Strider</a>
   <nav>
-    <a href="#dynamic">Dynamic</a><a href="#command">Command</a><a href="#today">Today</a><a href="#projects">Projects</a>
+    <a href="#dynamic">Dynamic</a><a href="#sync">Sync</a><a href="#command">Command</a><a href="#today">Today</a><a href="#projects">Projects</a>
     <a href="#notes">Notes</a><a href="#focus">Focus</a><a href="#github">GitHub</a><a href="#links">Links</a>
   </nav>
 </header>
@@ -51,6 +51,29 @@
       <article class="card"><h3>Site engine</h3><div id="dyn-repo" class="muted">Loading…</div>
         <p class="muted small" id="dyn-updated"></p>
         <p class="muted small" id="backend-status">Backend: checking Cloudflare Worker…</p></article>
+    </div>
+  </section>
+
+
+  <section id="sync" class="section">
+    <div class="section-head"><h2>Account &amp; cloud sync</h2>
+      <p>Supabase account for private synced tasks, ideas, projects and notes. Row Level Security keeps your data yours. The publishable key in this page is public by design; your password is not stored here.</p></div>
+    <div class="card">
+      <p id="sync-status" class="muted">Not logged in. Create your account once, then log in on each device.</p>
+      <div class="row">
+        <input id="sync-email" type="email" autocomplete="email" placeholder="Email">
+        <input id="sync-password" type="password" autocomplete="current-password" placeholder="Password">
+      </div>
+      <div class="row">
+        <button class="btn" id="sync-signup" type="button">Create account</button>
+        <button class="btn" id="sync-login" type="button">Log in</button>
+        <button class="btn ghost" id="sync-logout" type="button">Log out</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="sync-upload" type="button">Upload this device to cloud</button>
+        <button class="btn ghost" id="sync-download" type="button">Download cloud to this device</button>
+      </div>
+      <p class="muted small">Upload replaces your cloud copy with this device's dashboard. Download replaces this device's dashboard with the cloud copy.</p>
     </div>
   </section>
 

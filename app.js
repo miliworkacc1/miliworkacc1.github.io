@@ -303,3 +303,100 @@ async function loadDynamic() {
 }
 loadDynamic();
 setInterval(loadDynamic, 60000);
+
+/* Supabase account + cloud sync (publishable key is public, RLS protects data) */
+const SUPABASE_URL = "https://urvyfamrqrmpwtanxhbr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OX07kF_jpZnbklZgbQ8emw_OjsP9G2B";
+let sbSession = store.get("strider.supabase.session", null);
+function sbStatus(msg) { const el = $("#sync-status"); if (el) el.textContent = msg; }
+function sbRenderSession() {
+  sbStatus(sbSession?.user?.email
+    ? `Logged in as ${sbSession.user.email}. Upload or download to sync this device.`
+    : "Not logged in. Create your account once, then log in on each device.");
+}
+async function sbAuth(path, payload) {
+  const r = await fetch(SUPABASE_URL + path, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.msg || data.message || data.error_description || ("HTTP " + r.status));
+  return data;
+}
+async function sbRest(path, options = {}) {
+  if (!sbSession?.access_token) throw new Error("Log in first.");
+  const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + sbSession.access_token,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(options.headers || {}),
+    },
+  });
+  const text = await r.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(data?.message || ("HTTP " + r.status));
+  return data;
+}
+function sbCreds() {
+  return { email: $("#sync-email").value.trim(), password: $("#sync-password").value };
+}
+$("#sync-signup")?.addEventListener("click", async () => {
+  try {
+    const data = await sbAuth("/auth/v1/signup", sbCreds());
+    if (data.access_token) { sbSession = data; store.set("strider.supabase.session", sbSession); }
+    sbStatus(data.access_token ? "Account created and logged in." : "Account created. Now log in.");
+    sbRenderSession();
+  } catch (e) { sbStatus("Sign up failed: " + e.message); }
+});
+$("#sync-login")?.addEventListener("click", async () => {
+  try {
+    sbSession = await sbAuth("/auth/v1/token?grant_type=password", sbCreds());
+    store.set("strider.supabase.session", sbSession);
+    sbRenderSession();
+  } catch (e) { sbStatus("Log in failed: " + e.message); }
+});
+$("#sync-logout")?.addEventListener("click", () => {
+  sbSession = null; localStorage.removeItem("strider.supabase.session"); sbRenderSession();
+});
+$("#sync-upload")?.addEventListener("click", async () => {
+  try {
+    sbStatus("Uploading this device to cloud…");
+    for (const table of ["tasks", "ideas", "projects"]) {
+      await sbRest(table + "?id=not.is.null", { method: "DELETE" });
+    }
+    if (tasks.length) await sbRest("tasks", { method: "POST", body: JSON.stringify(
+      tasks.map(t => ({ title: t.title, priority: t.priority || "normal", due: t.due || null, done: !!t.done }))) });
+    if (ideas.length) await sbRest("ideas", { method: "POST", body: JSON.stringify(
+      ideas.map(text => ({ text }))) });
+    if (projects.length) await sbRest("projects", { method: "POST", body: JSON.stringify(
+      projects.map(p => ({ name: p.title, progress: p.progress || 0 }))) });
+    await sbRest("notes?on_conflict=user_id,key", { method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify([{ key: "scratchpad", value: notesArea.value }]) });
+    sbStatus("Uploaded. Cloud copy now matches this device.");
+  } catch (e) { sbStatus("Upload failed: " + e.message); }
+});
+$("#sync-download")?.addEventListener("click", async () => {
+  try {
+    sbStatus("Downloading cloud copy…");
+    const [ct, ci, cp, cn] = await Promise.all([
+      sbRest("tasks?select=*&order=created_at.desc"),
+      sbRest("ideas?select=*&order=created_at.desc"),
+      sbRest("projects?select=*&order=created_at.asc"),
+      sbRest("notes?select=*&key=eq.scratchpad"),
+    ]);
+    tasks = ct.map(t => ({ id: t.id, title: t.title, priority: t.priority, due: t.due || "", done: t.done }));
+    ideas = ci.map(i => i.text);
+    projects = cp.map(p => ({ id: p.id, title: p.name, progress: p.progress }));
+    notesArea.value = cn[0]?.value || "";
+    store.set(KEYS.tasks, tasks); store.set(KEYS.ideas, ideas);
+    store.set(KEYS.projects, projects); store.set(KEYS.notes, notesArea.value);
+    renderTasks(); renderIdeas(); renderProjects(); renderWordCount();
+    sbStatus("Downloaded. This device now matches the cloud copy.");
+  } catch (e) { sbStatus("Download failed: " + e.message); }
+});
+sbRenderSession();

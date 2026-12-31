@@ -296,6 +296,10 @@ async function loadDynamic() {
        <p>Branch ${esc(r.default_branch)} · ${r.size} KB · ${r.open_issues_count} open issues</p>`;
   } catch { $("#dyn-repo").textContent = "Repository data is unavailable right now."; }
   $("#dyn-updated").textContent = "Refreshed in your browser at " + now.toLocaleTimeString() + ". No scheduled Actions are used.";
+  try {
+    const s = await (await fetch("https://strider-backend.miliworkacc1.workers.dev/api/status")).json();
+    $("#backend-status").textContent = `Backend: Cloudflare Worker ${s.ok ? "online" : "degraded"} · database ${s.database} · private sync ${s.private_api_ready ? "ready" : "waiting for DASHBOARD_KEY secret"}`;
+  } catch { $("#backend-status").textContent = "Backend: Cloudflare Worker unreachable from this browser right now."; }
 }
 loadDynamic();
 setInterval(loadDynamic, 60000);

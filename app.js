@@ -259,3 +259,8 @@ $("#reset-data").addEventListener("click", () => {
   Object.values(KEYS).forEach(k => localStorage.removeItem(k));
   location.reload();
 });
+
+/* Installable app (PWA) */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}

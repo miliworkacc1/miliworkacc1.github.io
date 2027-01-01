@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Strider Command Center — mili</title>
-  <meta name="description" content="Strider is mili's personal agent. This is mili's management dashboard, built and maintained by Strider.">
+  <title>Strider — mili</title>
+  <meta name="description" content="Strider is mili's personal agent. An informational status page for mili's GitHub, Cloudflare and Supabase stack.">
   <meta name="theme-color" content="#10131a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
@@ -15,8 +15,7 @@
 <header class="topbar">
   <a class="brand" href="#overview"><img src="https://avatars.githubusercontent.com/u/375929825?v=4" alt=""> Strider</a>
   <nav>
-    <a href="#dynamic">Dynamic</a><a href="status.html">Status</a><a href="#command">Command</a><a href="#today">Today</a><a href="#projects">Projects</a>
-    <a href="#notes">Notes</a><a href="#focus">Focus</a><a href="#github">GitHub</a><a href="#links">Links</a>
+    <a href="#dynamic">Briefing</a><a href="status.html">Apps status</a><a href="#command">Commands</a><a href="#github">GitHub</a><a href="#links">Links</a>
   </nav>
 </header>
 
@@ -25,8 +24,8 @@
     <img class="avatar" src="https://avatars.githubusercontent.com/u/375929825?v=4" alt="Strider, a rust-orange robot with a blue cape and walking stick">
     <div class="hero-text">
       <p class="eyebrow" id="greeting">Hello, mili</p>
-      <h1>Your command center.</h1>
-      <p class="tagline">I'm Strider, your personal agent. This page is where we manage the day, capture ideas, track projects, and launch work — together.</p>
+      <h1>Good to see you, mili.</h1>
+      <p class="tagline">I'm Strider, your personal agent. This page is informational only — live status for our stack. You give commands in chat; I handle the work.</p>
       <div class="hero-meta">
         <span class="pill"><span class="dot"></span><span id="state">Ready</span></span>
         <span class="pill" id="clock">Tehran time</span>
@@ -34,10 +33,9 @@
       </div>
     </div>
     <aside class="card today-card">
-      <h2>Today at a glance</h2>
-      <div class="big-number"><span id="open-count">0</span><small>open tasks</small></div>
-      <div class="progress"><span id="task-progress"></span></div>
-      <p id="today-summary" class="muted">Add your first task below and I'll keep the board tidy.</p>
+      <h2>Stack at a glance</h2>
+      <p class="muted">GitHub Pages for this site, Cloudflare Worker + D1 as backend, Supabase behind the scenes — with a daily Cloudflare keepalive so the free project stays awake.</p>
+      <p><a class="btn ghost" href="status.html">Open apps status</a></p>
       <button class="btn ghost" id="locate" type="button">Use my location for weather</button>
     </aside>
   </section>
@@ -71,69 +69,6 @@
     </div>
   </section>
 
-  <section id="today" class="section grid-2">
-    <article class="card">
-      <div class="section-head compact"><h2>Today board</h2><p>Saved only in this browser.</p></div>
-      <form id="task-form" class="task-form">
-        <input id="task-title" required placeholder="New task…">
-        <select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select>
-        <input id="task-due" type="date">
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <div class="filters">
-        <button data-filter="all" class="chip active" type="button">All</button>
-        <button data-filter="open" class="chip" type="button">Open</button>
-        <button data-filter="done" class="chip" type="button">Done</button>
-        <button id="clear-done" class="chip danger" type="button">Clear done</button>
-      </div>
-      <ul id="tasks" class="task-list"></ul>
-    </article>
-
-    <article class="card">
-      <div class="section-head compact"><h2>Idea inbox</h2><p>Capture first. Judge later.</p></div>
-      <form id="idea-form" class="row">
-        <input id="idea-title" required placeholder="An idea, link, or thing to explore…">
-        <button class="btn" type="submit">Capture</button>
-      </form>
-      <ul id="ideas" class="simple-list"></ul>
-      <h3>Weekly reset</h3>
-      <ul id="weekly" class="check-list"></ul>
-    </article>
-  </section>
-
-  <section id="projects" class="section">
-    <div class="section-head"><h2>Projects & goals</h2><p>Move the slider as things progress. Small progress, visible.</p></div>
-    <form id="project-form" class="row card">
-      <input id="project-title" required placeholder="New project or goal…">
-      <button class="btn" type="submit">Add project</button>
-    </form>
-    <div id="project-grid" class="project-grid"></div>
-  </section>
-
-  <section id="notes" class="section grid-2">
-    <article class="card">
-      <div class="section-head compact"><h2>Scratchpad</h2><p>Auto-saved in this browser. <span id="word-count">0 words</span></p></div>
-      <textarea id="notes-area" rows="11" placeholder="Write anything here — meeting notes, a draft, a list for Strider…"></textarea>
-      <div class="row">
-        <button class="btn ghost" id="copy-notes" type="button">Copy notes</button>
-        <button class="btn ghost danger" id="clear-notes" type="button">Clear</button>
-      </div>
-    </article>
-
-    <article class="card" id="focus">
-      <div class="section-head compact"><h2>Focus timer</h2><p>One thing at a time, Strider style.</p></div>
-      <div class="timer" id="timer">25:00</div>
-      <div class="row center">
-        <button class="btn" id="timer-toggle" type="button">Start focus</button>
-        <button class="btn ghost" id="timer-reset" type="button">Reset</button>
-        <button class="btn ghost" data-minutes="5" type="button">5 min break</button>
-        <button class="btn ghost" data-minutes="25" type="button">25 min focus</button>
-        <button class="btn ghost" data-minutes="50" type="button">50 min deep</button>
-      </div>
-      <p class="muted center" id="timer-label">Ready when you are.</p>
-    </article>
-  </section>
-
   <section id="github" class="section">
     <div class="section-head"><h2>GitHub live</h2><p>This site, its latest commits, and its deploy workflow — straight from GitHub.</p></div>
     <div class="grid-3">
@@ -155,19 +90,10 @@
     </div>
   </section>
 
-  <section class="section card" id="data">
-    <div class="section-head compact"><h2>Your data</h2>
-      <p>This is a public static page, so your tasks, notes, and projects are stored only in this browser's local storage — never uploaded. Don't store secrets here. Export a backup before switching devices.</p></div>
-    <div class="row">
-      <button class="btn ghost" id="export-data" type="button">Export backup JSON</button>
-      <label class="btn ghost file-label">Import backup <input id="import-data" type="file" accept="application/json" hidden></label>
-      <button class="btn ghost danger" id="reset-data" type="button">Reset local data</button>
-    </div>
-  </section>
 
   <footer>
     <span>Built and maintained by Strider for mili.</span>
-    <span id="updated">Last updated 2026-12-31</span>
+    <span id="updated">Prepared 2027-01-01</span>
   </footer>
 </main>
 <script src="app.js"></script>

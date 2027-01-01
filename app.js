@@ -1,12 +1,5 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store = {
-  get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
-  set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-};
-const KEYS = { tasks:"strider.tasks.v1", ideas:"strider.ideas.v1", projects:"strider.projects.v1", notes:"strider.notes.v1", weekly:"strider.weekly.v1" };
-
-/* Clock, greeting, status */
 function tickClock() {
   const now = new Date();
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone:"Asia/Tehran", weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false });
@@ -69,152 +62,6 @@ $("#copy-request").addEventListener("click", () => {
 
 /* Tasks */
 let tasks = store.get(KEYS.tasks, []);
-let filter = "all";
-function renderTasks() {
-  const open = tasks.filter(t => !t.done).length;
-  const done = tasks.length - open;
-  $("#open-count").textContent = open;
-  $("#task-progress").style.width = tasks.length ? Math.round(done / tasks.length * 100) + "%" : "0%";
-  $("#today-summary").textContent = !tasks.length ? "Add your first task below and I'll keep the board tidy."
-    : open === 0 ? "All clear. Everything on the board is done."
-    : `${done} done, ${open} to go. One at a time.`;
-  const shown = tasks.filter(t => filter === "all" || (filter === "open" ? !t.done : t.done));
-  $("#tasks").innerHTML = shown.length ? shown.map(t => `
-    <li class="task ${t.done ? "done" : ""}">
-      <input type="checkbox" data-task-toggle="${t.id}" ${t.done ? "checked" : ""} aria-label="Mark done">
-      <div class="task-main"><span class="task-title">${esc(t.title)}</span>
-        <div class="task-meta"><span class="badge ${esc(t.priority)}">${esc(t.priority)}</span>${t.due ? " · due " + esc(t.due) : ""}</div></div>
-      <button class="icon-btn" data-task-delete="${t.id}" type="button" aria-label="Delete task">×</button>
-    </li>`).join("") : `<li class="muted" style="padding:14px 0">Nothing here.</li>`;
-  document.querySelectorAll("[data-task-toggle]").forEach(el => el.addEventListener("change", () => {
-    const t = tasks.find(x => x.id === el.dataset.taskToggle); if (t) t.done = el.checked;
-    store.set(KEYS.tasks, tasks); renderTasks();
-  }));
-  document.querySelectorAll("[data-task-delete]").forEach(el => el.addEventListener("click", () => {
-    tasks = tasks.filter(x => x.id !== el.dataset.taskDelete);
-    store.set(KEYS.tasks, tasks); renderTasks();
-  }));
-}
-$("#task-form").addEventListener("submit", e => {
-  e.preventDefault();
-  const title = $("#task-title").value.trim(); if (!title) return;
-  tasks.unshift({ id: Date.now().toString(36), title, priority: $("#task-priority").value, due: $("#task-due").value, done:false });
-  store.set(KEYS.tasks, tasks); e.target.reset(); renderTasks();
-});
-document.querySelectorAll("[data-filter]").forEach(btn => btn.addEventListener("click", () => {
-  filter = btn.dataset.filter;
-  document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === btn));
-  renderTasks();
-}));
-$("#clear-done").addEventListener("click", () => { tasks = tasks.filter(t => !t.done); store.set(KEYS.tasks, tasks); renderTasks(); });
-renderTasks();
-
-/* Ideas + weekly reset */
-let ideas = store.get(KEYS.ideas, []);
-function renderIdeas() {
-  $("#ideas").innerHTML = ideas.length ? ideas.map((idea,i) =>
-    `<li>${esc(idea)} <button class="icon-btn" data-idea-delete="${i}" type="button" aria-label="Delete idea">×</button></li>`).join("")
-    : `<li class="muted">No ideas captured yet.</li>`;
-  document.querySelectorAll("[data-idea-delete]").forEach(el => el.addEventListener("click", () => {
-    ideas.splice(Number(el.dataset.ideaDelete), 1); store.set(KEYS.ideas, ideas); renderIdeas();
-  }));
-}
-$("#idea-form").addEventListener("submit", e => {
-  e.preventDefault(); const v = $("#idea-title").value.trim(); if (!v) return;
-  ideas.unshift(v); store.set(KEYS.ideas, ideas); e.target.reset(); renderIdeas();
-});
-renderIdeas();
-
-const WEEKLY = ["Review calendar for the week", "Clear inbox to zero or near it", "Pick the week's top 3 priorities", "Back up important files", "Plan one thing just for fun"];
-let weekly = store.get(KEYS.weekly, {});
-function renderWeekly() {
-  $("#weekly").innerHTML = WEEKLY.map((item,i) =>
-    `<li><label><input type="checkbox" data-weekly="${i}" ${weekly[i] ? "checked" : ""}> <span>${esc(item)}</span></label></li>`).join("");
-  document.querySelectorAll("[data-weekly]").forEach(el => el.addEventListener("change", () => {
-    weekly[el.dataset.weekly] = el.checked; store.set(KEYS.weekly, weekly);
-  }));
-}
-renderWeekly();
-
-/* Projects */
-let projects = store.get(KEYS.projects, null);
-if (projects === null) {
-  projects = [
-    { id:"seed-site", title:"Strider command center website", progress:70 },
-    { id:"seed-agent", title:"Set up Strider as my daily agent", progress:60 }
-  ];
-  store.set(KEYS.projects, projects);
-}
-function renderProjects() {
-  $("#project-grid").innerHTML = projects.length ? projects.map(p => `
-    <article class="card project">
-      <div class="project-top"><strong>${esc(p.title)}</strong>
-      <button class="icon-btn" data-project-delete="${p.id}" type="button" aria-label="Delete project">×</button></div>
-      <p class="muted"><span id="pct-${p.id}">${p.progress}</span>% complete</p>
-      <input type="range" min="0" max="100" step="5" value="${p.progress}" data-project-range="${p.id}" aria-label="Progress">
-    </article>`).join("") : `<p class="muted">No projects yet.</p>`;
-  document.querySelectorAll("[data-project-range]").forEach(el => el.addEventListener("input", () => {
-    const p = projects.find(x => x.id === el.dataset.projectRange);
-    if (p) { p.progress = Number(el.value); $("#pct-" + p.id).textContent = p.progress; store.set(KEYS.projects, projects); }
-  }));
-  document.querySelectorAll("[data-project-delete]").forEach(el => el.addEventListener("click", () => {
-    projects = projects.filter(x => x.id !== el.dataset.projectDelete);
-    store.set(KEYS.projects, projects); renderProjects();
-  }));
-}
-$("#project-form").addEventListener("submit", e => {
-  e.preventDefault(); const v = $("#project-title").value.trim(); if (!v) return;
-  projects.unshift({ id: Date.now().toString(36), title:v, progress:0 });
-  store.set(KEYS.projects, projects); e.target.reset(); renderProjects();
-});
-renderProjects();
-
-/* Notes */
-const notesArea = $("#notes-area");
-notesArea.value = store.get(KEYS.notes, "");
-function renderWordCount() {
-  const n = notesArea.value.trim() ? notesArea.value.trim().split(/\s+/).length : 0;
-  $("#word-count").textContent = n + (n === 1 ? " word" : " words");
-}
-notesArea.addEventListener("input", () => { store.set(KEYS.notes, notesArea.value); renderWordCount(); });
-renderWordCount();
-$("#copy-notes").addEventListener("click", () => copyText(notesArea.value, "Notes copied."));
-$("#clear-notes").addEventListener("click", () => { notesArea.value = ""; store.set(KEYS.notes, ""); renderWordCount(); });
-
-/* Focus timer */
-let totalSeconds = 25 * 60, remaining = totalSeconds, timerId = null;
-function renderTimer() {
-  const m = String(Math.floor(remaining / 60)).padStart(2,"0"), s = String(remaining % 60).padStart(2,"0");
-  $("#timer").textContent = `${m}:${s}`;
-  document.title = timerId ? `${m}:${s} · Focus · Strider` : "Strider Command Center — mili";
-}
-function stopTimer(label) {
-  clearInterval(timerId); timerId = null;
-  $("#timer-toggle").textContent = "Start focus";
-  if (label) $("#timer-label").textContent = label;
-  renderTimer();
-}
-$("#timer-toggle").addEventListener("click", () => {
-  if (timerId) { stopTimer("Paused. Pick it back up when ready."); return; }
-  if (remaining <= 0) remaining = totalSeconds;
-  $("#timer-toggle").textContent = "Pause";
-  $("#timer-label").textContent = "Focusing… Strider is standing by.";
-  timerId = setInterval(() => {
-    remaining--; renderTimer();
-    if (remaining <= 0) {
-      stopTimer("Done. Take a breath — nice work.");
-      try { new AudioContext().resume(); } catch {}
-      if (Notification && Notification.permission === "granted") new Notification("Focus complete", { body:"Time for a break." });
-    }
-  }, 1000);
-  renderTimer();
-});
-$("#timer-reset").addEventListener("click", () => { remaining = totalSeconds; stopTimer("Ready when you are."); });
-document.querySelectorAll("[data-minutes]").forEach(btn => btn.addEventListener("click", () => {
-  totalSeconds = remaining = Number(btn.dataset.minutes) * 60;
-  stopTimer(Number(btn.dataset.minutes) === 5 ? "Break mode." : "Ready when you are.");
-}));
-renderTimer();
 
 /* GitHub live (public API) */
 const REPO = "miliworkacc1/miliworkacc1.github.io";
@@ -238,32 +85,6 @@ async function gh(path) { const r = await fetch("https://api.github.com" + path,
   } catch { $("#runs").innerHTML = `<li class="muted">Could not load Actions runs.</li>`; }
 })();
 
-/* Export / import / reset */
-$("#export-data").addEventListener("click", () => {
-  const data = {}; Object.values(KEYS).forEach(k => data[k] = store.get(k, null));
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "strider-dashboard-backup.json"; a.click();
-  URL.revokeObjectURL(a.href);
-});
-$("#import-data").addEventListener("change", async e => {
-  const file = e.target.files[0]; if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    Object.values(KEYS).forEach(k => { if (k in data) store.set(k, data[k]); });
-    location.reload();
-  } catch { alert("That backup file could not be read."); }
-});
-$("#reset-data").addEventListener("click", () => {
-  if (!confirm("Reset all local dashboard data in this browser?")) return;
-  Object.values(KEYS).forEach(k => localStorage.removeItem(k));
-  location.reload();
-});
-
-/* Installable app (PWA) */
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-}
 
 /* Dynamic briefing: live in the browser, no scheduled GitHub Actions */
 const IDEAS = [
